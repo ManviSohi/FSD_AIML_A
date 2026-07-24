@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Asynchronous demo</title>
     <script>
-        async function loaduserDetails(username){
+        async function loaduserDetails(){
             try{
-                const url=`https://api.github.com/users/${username}`;
+                const url=`https://dummyjson.com/recipes`;
                 const res=await fetch(url);
                 const data=await res.json();
                 document.getElementById("para1").innerText=data.name;
@@ -20,7 +20,7 @@
                 console.log("Error:",err);
             }
         }
-        loaduserDetails("ManviSohi");
+        loaduserDetails();
     </script>
 </head>
 <body>
