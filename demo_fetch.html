@@ -52,7 +52,7 @@ async function loadProducts() {
             ele.innerHTML=(row=="")?
             `<tr>
                 <td colspan=6>Network Error</td>
-                
+
             </tr>
             `
             :row;
@@ -62,6 +62,11 @@ async function loadProducts() {
 
     }catch(err){
         console.log(err);
+        ele.innerHTML=`
+        <tr>
+            
+        </tr>
+        `
     }
 }
 
