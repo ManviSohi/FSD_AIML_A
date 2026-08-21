@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        table{
+            border: 2px solid green;
+            width: 80vw;
+            border-collapse: collapse;
+        }
+        th,td{
+            border:2px solid red;
+        }
+        img{
+            border-radius: 50%;
+            width: 100px;
+        }
+    </style>
+    <script>
+        const URL="https://api.github.com/users/Manvi";
+        async function loadUser(){
+            try{
+                const res=await fetch(URL);
+                console.log(res);
+                const data=await res.json();
+                console.log("Data=", data);
+
+                const el=document.getElementById("data");
+                el.innerHTML=`
+                    <tr>
+                        <td><img src="${data.avatar_url}" alt="${data.login}"></td>
+                        <td>${data.login}</td>
+                        <td>${data.name ?? "-"}</td>
+                        <td>${data.bio ?? "-"}</td>
+                        <td>${data.public_repos}</td>
+                        <td>${data.followers}</td>
+                        <td>${data.following}</td>
+                        <td><a href="${data.html_url}" target="_blank">${data.html_url}</a></td>
+                    </tr>
+                `;
+            }catch(err){
+                console.log("Error: ",err);
+            }
+        }
+        loadUser();
+    </script>
+</head>
+<body>
+    <table>
+        <caption>GitHub User Info</caption>
+        <thead>
+            <th>Avatar</th>
+            <th>Login</th>
+            <th>Name</th>
+            <th>Bio</th>
+            <th>Public Repos</th>
+            <th>Followers</th>
+            <th>Following</th>
+            <th>Profile</th>
+        </thead>
+        <tbody id="data">
+
+        </tbody>
+    </table>
+</body>
+</html>
