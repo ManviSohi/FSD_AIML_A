@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Profile Finder</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background: #f5f7fa;
+            padding: 40px;
+        }
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        input {
+            flex: 1;
+            padding: 14px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        button {
+            padding: 14px 25px;
+            border: none;
+            border-radius: 8px;
+            background: #24292e;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #000;
+        }
+        .profile {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            display: flex;
+            gap: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        .profile img {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+        }
+        .profile-info h2 {
+            margin-bottom: 8px;
+        }
+        .username {
+            color: #666;
+            margin-bottom: 15px;
+        }
+        .bio {
+            margin-bottom: 15px;
+        }
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        .stats span {
+            font-weight: bold;
+        }
+        .github-link {
+            text-decoration: none;
+            color: #0969da;
+        }
+
+        .repos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .repo {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .repo h3 {
+            margin-bottom: 10px;
+            color: #0969da;
+        }
+
+        .repo p {
+            color: #555;
+            min-height: 45px;
+            margin-bottom: 15px;
+        }
+
+        .repo-info {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .error {
+            color: red;
+            text-align: center;
+            margin: 20px;
+        }
+
+        .loading {
+            text-align: center;
+            margin: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>GitHub Profile Finder</h1>
+
+    <div class="search-box">
+        <input
+            type="text"
+            id="githubUrl"
+            placeholder="Enter GitHub profile URL"
+        >
+
+        <button onclick="searchGithub()">
+            Search
+        </button>
+    </div>
+
+    <div id="loading"></div>
+
+    <div id="profile"></div>
+
+    <div id="repos" class="repos"></div>
+
+    <div id="error" class="error"></div>
+
+</div>
+
+
+<script>
+
+async function searchGithub() {
+
+    const url = document.getElementById("githubUrl").value.trim();
+
+    const error = document.getElementById("error");
+    const profile = document.getElementById("profile");
+    const repos = document.getElementById("repos");
+    const loading = document.getElementById("loading");
+
+    error.innerHTML = "";
+    profile.innerHTML = "";
+    repos.innerHTML = "";
+
+    if (!url) {
+        error.innerHTML = "Please enter a GitHub profile URL";
+        return;
+    }
+
+    let username;
+
+    try {
+
+        const githubUrl = new URL(url);
+
+        if (githubUrl.hostname !== "github.com") {
+            throw new Error("Invalid GitHub URL");
+        }
+
+        username = githubUrl.pathname
+            .replace(/^\/|\/$/g, "")
+            .split("/")[0];
+
+        if (!username) {
+            throw new Error("Username not found");
+        }
+
+    } catch (err) {
+
+        error.innerHTML = "Please enter a valid GitHub URL";
+        return;
+    }
+
+    loading.innerHTML = "Loading...";
+
+    try {
+
+        // Fetch user profile
+        const userResponse = await fetch(
+            `https://api.github.com/users/${username}`
+        );
+
+        if (!userResponse.ok) {
+            throw new Error("GitHub user not found");
+        }
+
+        const user = await userResponse.json();
+
+
+        // Fetch repositories
+        const repoResponse = await fetch(
+            `https://api.github.com/users/${username}/repos?sort=updated&per_page=100`
+        );
+
+        if (!repoResponse.ok) {
+            throw new Error("Could not fetch repositories");
+        }
+
+        const repositories = await repoResponse.json();
+
+
+        // Profile
+        profile.innerHTML = `
+
+            <img src="${user.avatar_url}" alt="${user.login}">
+
+            <div class="profile-info">
+
+                <h2>${user.name || user.login}</h2>
+
+                <div class="username">
+                    @${user.login}
+                </div>
+
+                <div class="bio">
+                    ${user.bio || "No bio available"}
+                </div>
+
+                <div class="stats">
+
+                    <div>
+                        Followers:
+                        <span>${user.followers}</span>
+                    </div>
+
+                    <div>
+                        Following:
+                        <span>${user.following}</span>
+                    </div>
+
+                    <div>
+                        Repositories:
+                        <span>${user.public_repos}</span>
+                    </div>
+
+                </div>
+
+                <p>
+                    📍 ${user.location || "Location not available"}
+                </p>
+
+                <br>
+
+                <a
+                    class="github-link"
+                    href="${user.html_url}"
+                    target="_blank"
+                >
+                    View GitHub Profile →
+                </a>
+
+            </div>
+        `;
+
+
+        // Repositories
+    
+    } catch (err) {
+        error.innerHTML = err.message;
+    } finally {
+        loading.innerHTML = "";
+    }
+}
+
+</script>
+
+</body>
+</html>
